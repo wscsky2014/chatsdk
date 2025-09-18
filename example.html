@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat SDK Example</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .demo-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 24px;
+            align-items: start;
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        input, select, button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .chat-container {
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .logs {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .log-entry {
+            margin-bottom: 4px;
+            padding: 2px 0;
+        }
+        
+        .log-entry.error {
+            color: #dc3545;
+        }
+        
+        .log-entry.success {
+            color: #28a745;
+        }
+        
+        .log-entry.info {
+            color: #17a2b8;
+        }
+        
+        @media (max-width: 768px) {
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Chat SDK Demo</h1>
+            <p>Test the Virtual Chat Simulator JavaScript SDK</p>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Configuration</h2>
+            <div class="demo-grid">
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="projectId">Project ID</label>
+                        <input type="text" id="projectId" placeholder="Enter project ID" value="">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="templateId">Template ID (optional)</label>
+                        <input type="text" id="templateId" placeholder="Enter template ID">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" placeholder="Enter username" value="TestUser">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="language">Language</label>
+                        <select id="language">
+                            <option value="en">English</option>
+                            <option value="zh">中文</option>
+                            <option value="es">Español</option>
+                            <option value="fr">Français</option>
+                            <option value="de">Deutsch</option>
+                            <option value="ja">日本語</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="theme">Theme</label>
+                        <select id="theme">
+                            <option value="light">Light</option>
+                            <option value="dark">Dark</option>
+                            <option value="auto">Auto</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="autoJoin"> Auto Join
+                        </label>
+                    </div>
+                    
+                    <button id="initBtn">Initialize Chat</button>
+                    <button id="openBtn" disabled>Open Chat</button>
+                    <button id="closeBtn" disabled>Close Chat</button>
+                    <button id="joinBtn" disabled>Join Chat</button>
+                    <button id="leaveBtn" disabled>Leave Chat</button>
+                    <button id="destroyBtn" disabled>Destroy Chat</button>
+                </div>
+                
+                <div class="chat-container" id="chatContainer">
+                    Chat widget will appear here
+                </div>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>Event Logs</h2>
+            <div class="logs" id="logs"></div>
+            <button onclick="clearLogs()">Clear Logs</button>
+        </div>
+    </div>
+
+    <!-- Load the SDK -->
+    <script src="dist/chat-sdk.umd.js"></script>
+    
+    <script>
+        let chatInstance = null;
+        
+        // DOM elements
+        const projectIdInput = document.getElementById('projectId');
+        const templateIdInput = document.getElementById('templateId');
+        const usernameInput = document.getElementById('username');
+        const languageSelect = document.getElementById('language');
+        const themeSelect = document.getElementById('theme');
+        const autoJoinCheckbox = document.getElementById('autoJoin');
+        const chatContainer = document.getElementById('chatContainer');
+        const logsContainer = document.getElementById('logs');
+        
+        const initBtn = document.getElementById('initBtn');
+        const openBtn = document.getElementById('openBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        const joinBtn = document.getElementById('joinBtn');
+        const leaveBtn = document.getElementById('leaveBtn');
+        const destroyBtn = document.getElementById('destroyBtn');
+        
+        // Event handlers
+        initBtn.addEventListener('click', initializeChat);
+        openBtn.addEventListener('click', () => chatInstance?.open());
+        closeBtn.addEventListener('click', () => chatInstance?.close());
+        joinBtn.addEventListener('click', () => chatInstance?.joinChat());
+        leaveBtn.addEventListener('click', () => chatInstance?.leaveChat());
+        destroyBtn.addEventListener('click', destroyChat);
+        
+        function initializeChat() {
+            const projectId = projectIdInput.value.trim();
+            if (!projectId) {
+                addLog('Please enter a project ID', 'error');
+                return;
+            }
+            
+            try {
+                const config = {
+                    container: chatContainer,
+                    projectId: projectId,
+                    templateId: templateIdInput.value.trim() || undefined,
+                    username: usernameInput.value.trim() || 'TestUser',
+                    language: languageSelect.value,
+                    theme: themeSelect.value,
+                    autoJoin: autoJoinCheckbox.checked,
+                    width: '100%',
+                    height: '600px',
+                    
+                    // Event callbacks
+                    onReady: () => addLog('Chat SDK ready', 'success'),
+                    onOpen: () => addLog('Chat opened', 'info'),
+                    onClose: () => addLog('Chat closed', 'info'),
+                    onJoin: (data) => addLog(`Joined chat: ${JSON.stringify(data)}`, 'success'),
+                    onMessage: (message) => addLog(`New message: ${message.content}`, 'info'),
+                    onUserMessage: (message) => addLog(`User message: ${message.content}`, 'info'),
+                    onError: (error) => addLog(`Error: ${error.message}`, 'error'),
+                    onLanguageChange: (lang) => addLog(`Language changed to: ${lang}`, 'info'),
+                    onThemeChange: (theme) => addLog(`Theme changed to: ${theme}`, 'info')
+                };
+                
+                chatInstance = ChatSDK.init(config);
+                
+                // Update button states
+                initBtn.disabled = true;
+                openBtn.disabled = false;
+                closeBtn.disabled = false;
+                joinBtn.disabled = false;
+                leaveBtn.disabled = false;
+                destroyBtn.disabled = false;
+                
+                addLog('Chat initialized successfully', 'success');
+                
+            } catch (error) {
+                addLog(`Initialization failed: ${error.message}`, 'error');
+            }
+        }
+        
+        function destroyChat() {
+            if (chatInstance) {
+                chatInstance.destroy();
+                chatInstance = null;
+                
+                // Reset button states
+                initBtn.disabled = false;
+                openBtn.disabled = true;
+                closeBtn.disabled = true;
+                joinBtn.disabled = true;
+                leaveBtn.disabled = true;
+                destroyBtn.disabled = true;
+                
+                // Reset container
+                chatContainer.innerHTML = 'Chat widget will appear here';
+                
+                addLog('Chat destroyed', 'info');
+            }
+        }
+        
+        function addLog(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            logsContainer.appendChild(logEntry);
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+        
+        function clearLogs() {
+            logsContainer.innerHTML = '';
+        }
+        
+        // Auto-populate project ID from URL params
+        const urlParams = new URLSearchParams(window.location.search);
+        const projectIdFromUrl = urlParams.get('projectId');
+        if (projectIdFromUrl) {
+            projectIdInput.value = projectIdFromUrl;
+        }
+    </script>
+</body>
+</html>

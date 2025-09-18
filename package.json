@@ -1,0 +1,74 @@
+{
+  "name": "@skywu/virtual-chat-sdk",
+  "version": "1.7.2",
+  "description": "Virtual Chat SDK - Floating chat widget for seamless website integration with real-time messaging",
+  "type": "module",
+  "main": "dist/chat-sdk.umd.js",
+  "module": "dist/chat-sdk.esm.js",
+  "types": "dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/chat-sdk.esm.js",
+      "require": "./dist/chat-sdk.umd.js",
+      "types": "./dist/types/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rollup -c",
+    "build:watch": "rollup -c -w",
+    "dev": "rollup -c -w",
+    "type-check": "tsc --noEmit",
+    "prepublishOnly": "npm run build",
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "keywords": [
+    "chat",
+    "widget",
+    "embed",
+    "sdk",
+    "javascript",
+    "typescript",
+    "floating-button",
+    "chat-widget",
+    "virtual-chat",
+    "real-time",
+    "websocket"
+  ],
+  "author": "Virtual Chat Team",
+  "license": "MIT",
+  "homepage": "https://github.com/your-org/virtual-chat-sdk#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-org/virtual-chat-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/virtual-chat-sdk/issues"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^25.0.7",
+    "@rollup/plugin-node-resolve": "^15.2.3",
+    "@rollup/plugin-typescript": "^11.1.5",
+    "@rollup/plugin-terser": "^0.4.4",
+    "@types/node": "^20.10.0",
+    "rollup": "^4.6.1",
+    "rollup-plugin-postcss": "^4.0.2",
+    "typescript": "^5.3.2"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.7.4"
+  },
+  "peerDependencies": {},
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}

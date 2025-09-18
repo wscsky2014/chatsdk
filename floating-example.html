@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chat SDK 悬浮按钮模式测试</title>
+  <style>
+    body { font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial; margin: 0; padding: 24px; background: #f6f7f9; }
+    .card { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.06); padding: 20px; }
+    .row { display: flex; gap: 12px; }
+    .row > * { flex: 1; }
+    label { font-size: 13px; color: #333; display: block; margin-bottom: 6px; }
+    input, select, button { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; }
+    button { background: #1f75fe; color: #fff; border: none; cursor: pointer; }
+    button:hover { background: #1763d6; }
+    small { color: #666; }
+    .hint { margin-top: 10px; color: #555; font-size: 13px; }
+    .footer { margin-top: 18px; color: #888; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Chat SDK 悬浮按钮模式测试页</h2>
+    <p class="hint">此页面仅为静态测试页：加载 SDK 后默认显示右下角悬浮按钮，点击后进入全屏聊天，关闭返回悬浮按钮。</p>
+
+    <div class="row">
+      <div>
+        <label>Project ID</label>
+        <input id="projectId" placeholder="填写你的 Project ID" />
+      </div>
+      <div>
+        <label>Template ID（可选）</label>
+        <input id="templateId" placeholder="可留空" />
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px;">
+      <div>
+        <label>按钮位置</label>
+        <select id="position">
+          <option value="bottom-right">bottom-right</option>
+          <option value="bottom-left">bottom-left</option>
+          <option value="top-right">top-right</option>
+          <option value="top-left">top-left</option>
+        </select>
+      </div>
+      <div>
+        <label>边距（bottom / right 或 top / left）</label>
+        <div class="row">
+          <input id="offsetA" type="number" placeholder="20" />
+          <input id="offsetB" type="number" placeholder="20" />
+        </div>
+        <small>按位置自动识别：bottom-right 用 bottom / right；top-left 用 top / left。</small>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:12px;">
+      <button id="init">初始化并加载 SDK（悬浮）</button>
+      <button id="open">手动打开</button>
+      <button id="close">手动关闭</button>
+    </div>
+
+    <div style="margin-top:16px; padding:12px; background:#f8f9fa; border-radius:8px; font-size:13px;">
+      <strong>说明：</strong><br>
+      • 接口已配置为生产域名：<code>https://chat.googleapix.com</code><br>
+      • 请确保填写有效的 Project ID<br>
+      • 初始化后会在指定位置显示悬浮按钮<br>
+      • 点击悬浮按钮展开全屏聊天，关闭后回到悬浮按钮<br>
+      • 支持 ESC 键关闭聊天界面
+    </div>
+  </div>
+
+  <!-- 加载 UMD 版本（相对路径指向本仓库构建产物）-->
+  <script src="./dist/chat-sdk.umd.js"></script>
+  <script>
+    let chat = null;
+
+    const $ = (id) => document.getElementById(id);
+    const $projectId = $('projectId');
+    const $templateId = $('templateId');
+    const $position = $('position');
+    const $offsetA = $('offsetA');
+    const $offsetB = $('offsetB');
+
+    $('init').onclick = () => {
+      if (!window.ChatSDK) { alert('ChatSDK 未加载'); return; }
+      const projectId = $projectId.value.trim();
+      if (!projectId) { alert('请填写 Project ID'); return; }
+
+      const pos = $position.value;
+      const a = parseInt($offsetA.value || '20', 10);
+      const b = parseInt($offsetB.value || '20', 10);
+
+      const offset = {};
+      if (pos.includes('bottom')) { offset.bottom = a; } else { offset.top = a; }
+      if (pos.includes('right')) { offset.right = b; } else { offset.left = b; }
+
+      chat = ChatSDK.init({
+        // 可把 container 换成 document.body 或页面上的指定容器
+        container: document.body,
+        projectId,
+        templateId: $templateId.value.trim() || undefined,
+
+        // 悬浮按钮模式配置
+        mode: 'floating',
+        floatingButton: {
+          position: pos,
+          offset,
+          icon: 'chat',
+          zIndex: 2147483000,
+        },
+
+        // 接口地址配置 - 指向你的生产域名
+        apiBaseUrl: 'http://localhost:3000',
+        socketUrl: 'http://localhost:3000',
+
+        // 其他配置
+        username: 'TestUser',
+        language: 'zh',
+        theme: 'light',
+        uiTemplate: 'telegram',
+
+        // 事件回调
+        onReady: () => console.log('[SDK] ready'),
+        onOpen: () => console.log('[SDK] open'),
+        onClose: () => console.log('[SDK] close'),
+        onError: (e) => console.error('[SDK] error:', e),
+        onMessage: (msg) => console.log('[SDK] message:', msg),
+      });
+
+      alert('已初始化。页面应该出现悬浮按钮，点击打开聊天。');
+    };
+
+    $('open').onclick = () => chat?.open();
+    $('close').onclick = () => chat?.close();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,51 @@
+import { ChatSDKConfig, ChatSDKInstance, ChatMessage } from './types';
+import { SimpleEventEmitter } from './utils/event-emitter';
+export declare class ChatSDK extends SimpleEventEmitter implements ChatSDKInstance {
+    private config;
+    private apiClient;
+    private socketClient;
+    private widget;
+    private userId;
+    private username;
+    private currentProject?;
+    private currentTemplate?;
+    private isInitialized;
+    constructor(config: ChatSDKConfig);
+    private validateConfig;
+    private getDefaultConfig;
+    private initialize;
+    private loadProject;
+    private loadTemplate;
+    private setupEventListeners;
+    private handleUserMessage;
+    private handleError;
+    open(): void;
+    close(): void;
+    destroy(): void;
+    setLanguage(language: string): Promise<void>;
+    private reinitializeWithNewLanguage;
+    private updateUILanguage;
+    setTheme(theme: 'light' | 'dark' | 'auto'): void;
+    setUITemplate(template: 'whatsapp' | 'telegram'): void;
+    setCustomColors(colors: {
+        primary?: string;
+        background?: string;
+    }): void;
+    setTemplate(templateId: string): void;
+    joinChat(): void;
+    leaveChat(): void;
+    sendMessage(content: string, messageType?: 'text' | 'image' | 'file'): Promise<void>;
+    startSimulation(): void;
+    stopSimulation(): void;
+    pauseSimulation(): void;
+    resumeSimulation(): void;
+    isOpen(): boolean;
+    isJoined(): boolean;
+    getConfig(): ChatSDKConfig;
+    getMessages(): ChatMessage[];
+    get isSimulationRunning(): boolean;
+    get isSimulationPaused(): boolean;
+    get simulationEnded(): boolean;
+    get messageCount(): number;
+}
+//# sourceMappingURL=chat-sdk.d.ts.map
